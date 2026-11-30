@@ -58,7 +58,7 @@
                                                     <v-icon>mdi-tanker-truck</v-icon>
                                                     <span class="d-block title">Nursery
                                                         <strong>{{ getNurseryLocation(data.nursery_location_id)
-                                                            }}</strong></span>
+                                                        }}</strong></span>
                                                     <span class="badge bg-info distribution-seed">
                                                         <strong>{{ data.total_seed | parse('ts') }}</strong> bibit
                                                     </span>
@@ -67,13 +67,13 @@
                                                 <div class="distribution-progress">
                                                     <span class="line"></span>
                                                     <span class="date">{{ dateFormat(data.distribution_date, "D MMMM Y")
-                                                    }}</span>
+                                                        }}</span>
                                                 </div>
 
                                                 <div class="distribution-end">
                                                     <v-icon>mdi-map-marker-radius</v-icon>
                                                     <span class="d-block location">{{ data.distribution_location
-                                                        }}</span>
+                                                    }}</span>
                                                 </div>
                                             </div>
                                         </td>
@@ -223,7 +223,7 @@
                             (item.validation == 1 || item.project_no === 'PJ00044')" variant="danger"
                             :outlined="item.validation == 1" small @click="exportMou(item)">
                             <v-icon small>mdi-file-pdf-box</v-icon>
-                            <span> Export MoU</span>
+                            <span> {{ item.validation == 1 ? 'Export Mou' : 'Export Draft Mou' }}</span>
                         </v-btn>
                     </div>
                 </template>
