@@ -294,12 +294,12 @@
 
                 <template v-slot:item.understory_crop_type="{ item }">
                     <div class="d-flex flex-col flex-column min-w-200px">
-                        <ul v-if="item.understory_crop_type" class="p-0 m-0" style="padding: 0 !important">
+                        <ul v-if="item.understory_crops && item.understory_crops.length > 0" class="p-0 m-0" style="padding: 0 !important">
                             <li class="seed-item d-flex flex-row align-items-center"
-                                v-for="(item, i) in item.understory_crops">
+                                v-for="(crop, i) in item.understory_crops" :key="i">
                                 <v-icon class="text-success">mdi-tree</v-icon>
-                                <span class="d-block">{{ item.crop_name }}</span>
-                                <span class="d-block font-weight-bold"> : {{ item.amount | parse('ts') }} bibit</span>
+                                <span class="d-block">{{ crop.tree_name || crop.tree_code }}</span>
+                                <span class="d-block font-weight-bold"> : {{ crop.amount | parse('ts') }} bibit</span>
                             </li>
                         </ul>
                         <span v-else> - </span>
