@@ -40,7 +40,7 @@
                         <v-chip small v-if="item.risk_tier"
                             :color="item.risk_tier === 'A' ? 'red' : item.risk_tier === 'B' ? 'orange' : 'green'"
                             text-color="white">
-                            Tier {{ item.risk_tier }}
+                            {{ item.risk_tier }}
                         </v-chip>
                         <span v-else>-</span>
                     </template>
@@ -80,9 +80,9 @@ export default {
                 { text: "Pilih", value: "selected", sortable: false, width: "60px" },
                 { text: "No. Lahan", value: "lahan_no" },
                 { text: "Petani", value: "farmer_name" },
-                { text: "Irigasi (GIS)", value: "irrigation_access" },
-                { text: "Tekstur (GIS)", value: "soil_texture" },
-                { text: "Risk Tier (GIS)", value: "risk_tier" },
+                { text: "Tipe Irigasi", value: "irrigation_access" },
+                { text: "Tekstur Tanah", value: "soil_texture" },
+                { text: "Risk Tier", value: "risk_tier" },
                 { text: "Status Cek Mobile", value: "checked_at" },
             ],
         };

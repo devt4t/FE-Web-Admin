@@ -1,12 +1,16 @@
 <template>
     <div>
-        <geko-base-crud :config="config" :refreshKey="refreshKey" :hideCreate="true" :hideDetail="true"
+        <geko-base-crud ref="crud" :config="config" :refreshKey="refreshKey" :hideCreate="true" :hideDetail="true"
             :hideUpdate="true" :hideDelete="true">
             <template v-slot:list-after-filter>
                 <div class="d-flex justify-content-start">
-                    <v-btn variant="primary" @click="openConfirmModal">
+                    <v-btn variant="primary" class="mr-2" @click="openConfirmModal">
                         <v-icon>mdi-calendar-check</v-icon>
                         <span>Konfirmasi Distribusi (AZ)</span>
+                    </v-btn>
+                    <v-btn variant="success" @click="openExportModal">
+                        <v-icon left>mdi-microsoft-excel</v-icon>
+                        <span>Export Excel Sampel</span>
                     </v-btn>
                 </div>
             </template>
@@ -85,6 +89,7 @@
         <MonitoringDetailModal ref="monitoringModal" @refresh="refreshKey += 1"
             @open-confirm="handleOpenConfirmFromMonitoring" />
         <DistributionConfirmModal ref="confirmModal" @refresh="refreshKey += 1" />
+        <ExportSampleModal ref="exportSampleModal" />
     </div>
 </template>
 
@@ -93,6 +98,7 @@ import config from "./PreLubangTanamConfig.js";
 import SampleAssignModal from "./SampleAssignModal";
 import MonitoringDetailModal from "./MonitoringDetailModal";
 import DistributionConfirmModal from "./DistributionConfirmModal";
+import ExportSampleModal from "./ExportSampleModal";
 import { ASSIGNMENT_STATUS_MAP } from "./PreLubangTanamConstant";
 
 export default {
@@ -101,6 +107,7 @@ export default {
         SampleAssignModal,
         MonitoringDetailModal,
         DistributionConfirmModal,
+        ExportSampleModal,
     },
     data() {
         return {
@@ -120,6 +127,12 @@ export default {
         },
         openConfirmModal() {
             this.$refs.confirmModal.open();
+        },
+        openExportModal() {
+            const programYear =
+                this.$refs.crud?.globalFilter?.program_year ||
+                this.$store.state.tmpProgramYear;
+            this.$refs.exportSampleModal.open(programYear);
         },
         async onToggleVerification(item, action) {
             const isVerify = action === "verify";
