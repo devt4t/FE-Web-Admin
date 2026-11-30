@@ -33,10 +33,10 @@
                         <span>Export Excel</span>
                     </v-btn>
                     <!-- konfirmasi distribusi AZ -->
-                    <v-btn variant="primary" class="ml-2" @click="openConfirmModal">
+                    <!-- <v-btn variant="primary" class="ml-2" @click="openConfirmModal">
                         <v-icon>mdi-calendar-check</v-icon>
                         <span>Konfirmasi Distribusi (AZ)</span>
-                    </v-btn>
+                    </v-btn> -->
                 </div>
             </template>
 
