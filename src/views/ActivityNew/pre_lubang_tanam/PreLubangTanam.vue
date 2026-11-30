@@ -63,7 +63,8 @@
             </template>
 
             <template v-slot:list-bottom-action="{ item }">
-                <v-btn variant="info" small class="mr-1 mt-1 mb-1" @click="openSampleAssignModal(item)">
+                <v-btn v-if="canAssignSample" variant="info" small class="mr-1 mt-1 mb-1"
+                    @click="openSampleAssignModal(item)">
                     <v-icon left small>mdi-map-marker-check</v-icon>
                     <span>Assign Sampel</span>
                 </v-btn>
@@ -114,6 +115,12 @@ export default {
             config: config,
             refreshKey: 1,
         };
+    },
+    computed: {
+        canAssignSample() {
+            const userRole = String(this.$store.state.User.role || "");
+            return ["13", "4", "3", "41", "46", "20"].includes(userRole);
+        }
     },
     methods: {
         getStatusMeta(status) {
