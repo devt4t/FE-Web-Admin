@@ -292,6 +292,20 @@
                     </span>
                 </template>
 
+                <template v-slot:item.understory_crop_type="{ item }">
+                    <div class="d-flex flex-col flex-column min-w-200px">
+                        <ul v-if="item.understory_crop_type" class="p-0 m-0" style="padding: 0 !important">
+                            <li class="seed-item d-flex flex-row align-items-center"
+                                v-for="(item, i) in item.understory_crops">
+                                <v-icon class="text-success">mdi-tree</v-icon>
+                                <span class="d-block">{{ item.crop_name }}</span>
+                                <span class="d-block font-weight-bold"> : {{ item.amount | parse('ts') }} bibit</span>
+                            </li>
+                        </ul>
+                        <span v-else> - </span>
+                    </div>
+                </template>
+
                 <template v-slot:item.signature="{ item }">
                     <img v-if="item.signature" :src="`${$_config.baseUrlUpload}/${item.signature}`"
                         style="height: 30px;" />
@@ -390,6 +404,12 @@ export default {
                     text: "Total Bibit",
                     key: "seed_total",
                     value: "seed_total",
+                    sortable: false,
+                },
+                {
+                    text: "Jenis & Jumlah Tanaman Bawah di Pohon",
+                    key: "understory_crop_type",
+                    value: "understory_crop_type",
                     sortable: false,
                 },
                 {
