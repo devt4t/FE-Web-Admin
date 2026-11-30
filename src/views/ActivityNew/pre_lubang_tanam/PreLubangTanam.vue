@@ -119,7 +119,7 @@ export default {
     computed: {
         canAssignSample() {
             const userRole = String(this.$store.state.User.role || "");
-            return ["13", "4", "3", "41", "46", "20"].includes(userRole);
+            return ["13", "4", "3", "41", "46", "20", "23"].includes(userRole);
         }
     },
     methods: {
