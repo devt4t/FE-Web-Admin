@@ -218,8 +218,10 @@
                             <v-icon small>mdi-pencil</v-icon>
                             <span> Update Kehadiran</span>
                         </v-btn>
-                        <v-btn v-if="item.validation == 1 && $store.state.tmpProgramYear == '2026'" color="info" small
-                            @click="exportMou(item)">
+                        <v-btn v-if="
+                            $store.state.tmpProgramYear == '2026' &&
+                            (item.validation == 1 || item.project_no === 'PJ00044')" variant="danger"
+                            :outlined="item.validation == 1" small @click="exportMou(item)">
                             <v-icon small>mdi-file-pdf-box</v-icon>
                             <span> Export MoU</span>
                         </v-btn>
@@ -294,12 +296,12 @@
 
                 <template v-slot:item.understory_crop_type="{ item }">
                     <div class="d-flex flex-col flex-column min-w-200px">
-                        <ul v-if="item.understory_crops && item.understory_crops.length > 0" class="p-0 m-0" style="padding: 0 !important">
+                        <ul v-if="item.understory_crop_type" class="p-0 m-0" style="padding: 0 !important">
                             <li class="seed-item d-flex flex-row align-items-center"
-                                v-for="(crop, i) in item.understory_crops" :key="i">
+                                v-for="(item, i) in item.understory_crops">
                                 <v-icon class="text-success">mdi-tree</v-icon>
-                                <span class="d-block">{{ crop.tree_name || crop.tree_code }}</span>
-                                <span class="d-block font-weight-bold"> : {{ crop.amount | parse('ts') }} bibit</span>
+                                <span class="d-block">{{ item.crop_name }}</span>
+                                <span class="d-block font-weight-bold"> : {{ item.amount | parse('ts') }} bibit</span>
                             </li>
                         </ul>
                         <span v-else> - </span>
