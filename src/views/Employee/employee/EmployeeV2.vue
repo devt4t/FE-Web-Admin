@@ -10,6 +10,64 @@
         }"></div>
       </div>
     </template>
+
+    <template v-slot:create-signature="{ formData }">
+      <v-col md="6">
+        <geko-input
+          v-model="formData.signature"
+          :item="{
+            label: 'Tanda Tangan',
+            type: 'upload',
+            validation: [],
+            api: 'employees/upload.php',
+            directory: 'images',
+            upload_type: 'image/*',
+            setter: 'signature',
+            view_data: 'signature',
+            option: {
+              label_hint: 'Klik gambar untuk memilih berkas yang akan diunggah',
+              max_size: 5,
+              multiple: false,
+            },
+          }"
+        />
+      </v-col>
+    </template>
+
+    <template v-slot:update-signature="{ formData }">
+      <v-col md="6">
+        <geko-input
+          :value="formData.signature === '-' ? null : formData.signature"
+          @input="$set(formData, 'signature', $event)"
+          :item="{
+            label: 'Tanda Tangan',
+            type: 'upload',
+            validation: [],
+            api: 'employees/upload.php',
+            directory: 'images',
+            upload_type: 'image/*',
+            setter: 'signature',
+            view_data: 'signature',
+            option: {
+              label_hint: 'Klik gambar untuk memilih berkas yang akan diunggah',
+              max_size: 5,
+              multiple: false,
+            },
+          }"
+        />
+      </v-col>
+    </template>
+
+    <template v-slot:detail-signature="{ item }">
+      <div v-if="item.signature && item.signature !== '-'">
+        <img
+          :src="`${$_config.baseUrlUpload}/${item.signature}`"
+          alt="Tanda Tangan"
+          style="max-width: 250px; max-height: 150px; object-fit: contain; border-radius: 6px; border: 1px solid #e0e0e0;"
+        />
+      </div>
+      <span v-else>-</span>
+    </template>
   </geko-base-crud>
 </template>
 
@@ -80,6 +138,7 @@ export default {
             "kecamatan",
             "city",
             "province",
+            "signature",
             "nik",
             "position_no",
             "email",

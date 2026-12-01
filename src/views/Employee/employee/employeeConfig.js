@@ -591,6 +591,23 @@ export default [
   },
 
   {
+    id: "signature",
+    label: "Tanda Tangan",
+    methods: {
+      list: false,
+      detail: {
+        type: "slot",
+      },
+      create: {
+        type: "row-slot",
+      },
+      update: {
+        type: "row-slot",
+      },
+    },
+  },
+
+  {
     id: "address",
     label: "Address",
     methods: {
