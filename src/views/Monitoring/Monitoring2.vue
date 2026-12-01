@@ -74,10 +74,11 @@
                     <v-icon>mdi-table-arrow-right</v-icon>
                     <span>Export Summary Monitoring Per FF (per tree) </span>
                 </v-btn>
-                <v-btn variant="success" class="mr-2" @click="populateKey += 1">
+                <!-- ini untuk loncat monitoring -->
+                <!-- <v-btn variant="success" class="mr-2" @click="populateKey += 1">
                     <v-icon>mdi-file-tree</v-icon>
                     <span>Populate Data </span>
-                </v-btn>
+                </v-btn> -->
             </div>
 
         </template>
