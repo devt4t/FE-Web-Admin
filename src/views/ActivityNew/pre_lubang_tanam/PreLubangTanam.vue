@@ -74,14 +74,19 @@
                     <span>Monitoring & Evaluasi</span>
                 </v-btn>
                 <v-btn v-if="Number(item.assignment_status) === 2 && Number(item.is_verified) === 0" variant="success"
-                    small class="mt-1 mb-1" @click="onToggleVerification(item, 'verify')">
+                    small class="mr-1 mt-1 mb-1" @click="onToggleVerification(item, 'verify')">
                     <v-icon left small>mdi-check-bold</v-icon>
                     <span>Verifikasi</span>
                 </v-btn>
-                <v-btn v-else-if="Number(item.is_verified) === 1" variant="danger" small class="mt-1 mb-1"
+                <v-btn v-else-if="Number(item.is_verified) === 1" variant="danger" small class="mr-1 mt-1 mb-1"
                     @click="onToggleVerification(item, 'unverify')">
                     <v-icon left small>mdi-undo</v-icon>
                     <span>Unverifikasi</span>
+                </v-btn>
+                <v-btn v-if="(item.total_samples || 0) > 0 && Number(item.is_verified) === 0" variant="warning"
+                    small class="mt-1 mb-1" @click="onResetSamples(item)">
+                    <v-icon left small>mdi-delete-sweep</v-icon>
+                    <span>Reset Sampel</span>
                 </v-btn>
             </template>
         </geko-base-crud>
@@ -166,6 +171,29 @@ export default {
                 this.refreshKey += 1;
             } catch (err) {
                 this.$_alert.error(err?.response?.data?.message || "Gagal memproses verifikasi.");
+            }
+        },
+        async onResetSamples(item) {
+            const prompt = await this.$_alert.confirm(
+                "Reset / Hapus Sampel Pra-Penlub?",
+                `Seluruh data sampel lahan milik FF ${item.field_facilitators_name} akan dihapus permanen dan status kembali ke Belum Di-assign. Lanjutkan?`,
+                "Ya, Reset Sampel",
+                "Batal",
+                true
+            );
+
+            if (!prompt.isConfirmed) return;
+
+            try {
+                const res = await this.$_api.post("pre-planting-hole/reset-samples", {
+                    ff_no: item.ff_no,
+                    program_year: String(item.program_year),
+                });
+                const payload = res?.data || res;
+                this.$_alert.success(payload.message || "Data sampel Pra-Penlub berhasil direset.");
+                this.refreshKey += 1;
+            } catch (err) {
+                this.$_alert.error(err?.response?.data?.message || "Gagal mereset data sampel.");
             }
         },
         handleOpenConfirmFromMonitoring({ item }) {
