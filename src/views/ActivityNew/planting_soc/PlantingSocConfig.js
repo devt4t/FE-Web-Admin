@@ -12,6 +12,8 @@ export default {
   importSostamKey: 1,
   sostamCoordinateEditKey: 1,
   sostamDistributionEditKey: 1,
+  photoEditKey: 0,
+  photoEditData: null,
   intervals: {},
   timelefts: [],
   config: {
@@ -76,7 +78,7 @@ export default {
       },
       {
         id: "countdown_timer",
-        label: " ",
+        label: "Tenggat Waktu",
         methods: {
           list: {
             type: "row-slot",

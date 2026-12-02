@@ -331,7 +331,7 @@
                             <v-col md="12">
                                 <geko-input v-model="formData.absent1" :item="{
                                     label: 'Foto Absensi 1',
-                                    validation: ['required'],
+                                    validation: [],
                                     type: 'upload',
                                     api: 'planting-socs/upload.php',
                                     directory: 'images',
@@ -341,7 +341,7 @@
                                     view_data: 'absent1',
                                     option: {
                                         label_hint:
-                                            'Klik gambar untuk memilih berkas yang akan diunggah',
+                                            'Opsional saat input di kantor. Wajib diunggah dengan foto ber-geotag sebelum verifikasi UM.',
                                         max_size: 5,
                                         max: 5,
                                         multiple: true,

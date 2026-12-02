@@ -14,6 +14,7 @@
                     :data="sostamDistributionData" @success="refreshKey += 1" />
                 <update-distribution-location :data="distributionLocationDatas" :dataKey="distributionLocationKey"
                     @success="refreshKey += 1" />
+                <planting-soc-photo-edit :data="photoEditData" :dataKey="photoEditKey" @success="refreshKey += 1" />
             </template>
 
             <template v-slot:list-after-filter>
@@ -73,6 +74,10 @@
                         <v-icon small class="mr-1">mdi-note-alert-outline</v-icon> <span>{{
                             item.suggestion_note }}</span>
                     </blockquote>
+
+                    <div class="d-flex flex-row mt-1" v-if="!item.absent">
+                        <span class="badge bg-warning">Foto Absensi Belum Diunggah</span>
+                    </div>
                 </div>
             </template>
 
@@ -105,6 +110,7 @@
                 </v-btn>
                 <v-btn
                     v-if="!item.verified && $_sys.isAllowed('sosialisasi-tanam-verification-create') && item.timeleft"
+                    :disabled="!item.absent"
                     variant="success" small class="mt-2" @click="onVerif(item)">
                     <v-icon small>mdi-check-bold</v-icon>
                     <span>Verifikasi</span>
@@ -113,6 +119,11 @@
                     variant="danger" small class="mt-2" @click="onUnverif(item)">
                     <v-icon left small>mdi-undo</v-icon>
                     <span>Unverifikasi</span>
+                </v-btn>
+                <v-btn v-if="$_sys.isAllowed('sosialisasi-tanam-update') && !item.verified" variant="info" small
+                    class="mt-2" @click="onClickEditPhoto(item)">
+                    <v-icon left small>mdi-camera-retake-outline</v-icon>
+                    <span>{{ item.absent ? 'Edit Foto Absensi' : 'Upload Foto Absensi' }}</span>
                 </v-btn>
                 <v-btn v-if="$_sys.isAllowed('sosialisasi-tanam-update') && !item.verified" variant="info" small
                     class="mt-2" @click="onUpdateDistributionLocation(item)">
@@ -177,6 +188,7 @@ import PlantingSocImportExcel from './PlantingSocImportExcel.vue'
 import PlantingSocCoordinateEdit from './PlantingSocCoordinateEdit.vue'
 import PlantingSocDistributionDateUpdate from './PlantingSocDistributionDateUpdate.vue'
 import UpdateDistributionLocation from './UpdateDistributionLocation.vue'
+import PlantingSocPhotoEdit from './PlantingSocPhotoEdit.vue'
 import DistributionConfirmModal from "./DistributionConfirmModal.vue";
 
 export default {
@@ -192,6 +204,7 @@ export default {
         PlantingSocCoordinateEdit,
         PlantingSocDistributionDateUpdate,
         UpdateDistributionLocation,
+        PlantingSocPhotoEdit,
         DistributionConfirmModal
     },
     watch: {},
@@ -282,6 +295,10 @@ export default {
 
         },
         async onVerif(item) {
+            if (!item.absent) {
+                this.$_alert.error('Foto absensi ber-geotag wajib diunggah sebelum verifikasi.');
+                return;
+            }
             const prompt = await this.$_alert.confirm('Verifikasi Data Sostam?', 'Apakah anda yakin akan memverifikasi data sostam ini?', 'Ya, Verifikasi', 'Batal', true)
 
             if (prompt.isConfirmed) {
@@ -294,6 +311,10 @@ export default {
                         clearInterval(this.intervals[item.soc_no]);
                         this.$_alert.success('Sostam berhasil diverifikasi')
                         this.refreshKey += 1
+                    }).catch((err) => {
+                        if (err && err.status && ![400, 422, 500, 401].includes(err.status)) {
+                            this.$_alert.error(err.data?.message || 'Gagal memverifikasi data sostam')
+                        }
                     }).finally(() => {
                         clearInterval(this.intervals[item.soc_no])
                     })
@@ -332,6 +353,10 @@ export default {
         onUpdateDistributionLocation(item) {
             this.distributionLocationKey += 1
             this.distributionLocationDatas = item
+        },
+        onClickEditPhoto(item) {
+            this.photoEditData = item
+            this.photoEditKey += 1
         },
         onGetListData(data) {
 

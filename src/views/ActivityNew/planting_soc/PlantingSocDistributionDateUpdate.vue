@@ -197,6 +197,9 @@ export default {
                     month: moment(this.distribution_date).month() + 1,
                     year: moment(this.distribution_date).year(),
                     program_year: this.$store.state.tmpProgramYear,
+                    nursery_location_id: geko.data.nursery_locations_id,
+                    mu_no: data.mu_no,
+                    exclude_soc_no: data.soc_no,
                 });
                 // let [ffLahans, allocatedBibitGEKOs, nurserys] = await Promise.all([ffLahan, allocatedBibitGEKO, nursery]);
                 // console.log({ffLahan}, {allocatedBibitGEKO}, {nursery});

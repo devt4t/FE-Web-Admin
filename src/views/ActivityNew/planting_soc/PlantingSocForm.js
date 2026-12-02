@@ -397,10 +397,15 @@ export default {
         start_pembuatan_lubang_tanam: this.plantingHoleStart,
         nursery_location_id: this.nurseryLocation.location_nursery_id,
         nursery_location_name: this.nurseryLocation.name_location_nursery,
-        absent: Array.isArray(this.formData.absent1)
-          ? this.formData.absent1.join(",")
-          : this.formData.absent1,
       };
+
+      if (Array.isArray(this.formData.absent1) && this.formData.absent1.length > 0) {
+        payload.absent = this.formData.absent1.join(",");
+      } else if (typeof this.formData.absent1 === "string" && this.formData.absent1.trim()) {
+        payload.absent = this.formData.absent1.trim();
+      } else {
+        delete payload.absent;
+      }
 
       if (Array.isArray(payload.absent2)) {
         if (payload.absent2.length > 0) {
@@ -412,15 +417,20 @@ export default {
         delete payload.absent2;
       }
 
-      this.loading = false;
-
-      await this.$_api.post("createSostamByFF", payload).then(() => {
-        this.loading = false;
-        this.$_alert.success("Sosialisasi tanam berhasil dibuat");
-        this.$router.go(-1);
-      });
-
-      this.loading = false;
+      await this.$_api
+        .post("createSostamByFF", payload)
+        .then(() => {
+          this.$_alert.success("Sosialisasi tanam berhasil dibuat");
+          this.$router.go(-1);
+        })
+        .catch((err) => {
+          if (err && err.status && ![400, 422, 500, 401].includes(err.status)) {
+            this.$_alert.error(err.data?.message || "Gagal membuat data sosialisasi tanam");
+          }
+        })
+        .finally(() => {
+          this.loading = false;
+        });
     },
 
     dateDisabled(date) {

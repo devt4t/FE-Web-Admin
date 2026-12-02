@@ -148,7 +148,7 @@
               <div class="preview-image" v-for="(image, i) in tmpImages" :key="item.label + i" :style="{
                 'background-image': image ? 'url(' + image + ')' : 'unset',
               }">
-                <button @click="removeImage(i)">
+                <button type="button" @click.prevent="removeImage(i)">
                   <v-icon>mdi-close-circle</v-icon>
                 </button>
               </div>
@@ -467,7 +467,9 @@ export default {
 
     removeImage(i) {
       this.tmpImages.splice(i, 1);
-      this.tmpValue.splice(i, 1);
+      if (Array.isArray(this.tmpValue)) {
+        this.tmpValue.splice(i, 1);
+      }
     },
   },
 
