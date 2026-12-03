@@ -20,24 +20,6 @@
               </v-col>
 
               <v-col cols="12">
-                <geko-input v-model="formData.fc_signature" :item="{
-                  label: 'Foto Tanda Tangan FC',
-                  validation: ['required'],
-                  type: 'upload',
-                  api: 'planting-socs/upload.php',
-                  directory: 'images',
-                  upload_type: 'image/*',
-                  setter: 'fc_signature',
-                  view_data: 'fc_signature',
-                  option: {
-                    label_hint: 'Klik gambar untuk memilih berkas foto yang akan diunggah',
-                    max_size: 5,
-                    multiple: false,
-                  },
-                }" />
-              </v-col>
-
-              <v-col cols="12">
                 <geko-input v-model="formData.absent1" :item="{
                   label: 'Foto Absensi/Dokumentasi',
                   validation: ['required'],
@@ -113,7 +95,6 @@ export default {
       loading: false,
       socData: null,
       formData: {
-        fc_signature: '',
         absent1: [],
         absent2: [],
       },
@@ -121,7 +102,7 @@ export default {
   },
   computed: {
     hasExistingPhoto() {
-      return Boolean(this.socData && this.socData.absent && this.socData.fc_signature);
+      return Boolean(this.socData && this.socData.absent);
     },
   },
   watch: {
@@ -129,7 +110,6 @@ export default {
       if (val > 0 && this.data) {
         this.socData = this.data;
         this.formData = {
-          fc_signature: this.data.fc_signature ? String(this.data.fc_signature).trim() : "",
           absent1: this.parsePhotos(this.data.absent),
           absent2: this.parsePhotos(this.data.absent2),
         };
@@ -151,7 +131,6 @@ export default {
       this.isOpen = false;
       this.socData = null;
       this.formData = {
-        fc_signature: '',
         absent1: [],
         absent2: [],
       };
@@ -159,14 +138,8 @@ export default {
     async onSubmit() {
       if (this.loading || !this.socData) return;
 
-      const fcSignature = String(this.formData.fc_signature || "").trim();
       const absent1List = this.parsePhotos(this.formData.absent1);
       const absent2List = this.parsePhotos(this.formData.absent2);
-
-      if(!fcSignature){
-        this.$_alert.error("Foto Tanda Tangan FC wajib diunggah");
-        return;
-      }
 
       if (absent1List.length === 0) {
         this.$_alert.error("Foto Absensi 1 wajib diunggah.");
@@ -177,7 +150,6 @@ export default {
       const payload = {
         soc_no: this.socData.soc_no,
         program_year: String(this.socData.program_year || this.$store.state.tmpProgramYear || ""),
-        fc_signature: fcSignature,
         absent: absent1List.join(","),
         absent2: absent2List.length > 0 ? absent2List.join(",") : null,
       };
@@ -185,7 +157,7 @@ export default {
       await this.$_api
         .post("sostam/photo/update", payload)
         .then(() => {
-          this.$_alert.success("Foto tanda tangan FC dan dokumentasi sostam berhasil diperbarui");
+          this.$_alert.success("Foto dokumentasi sostam berhasil diperbarui");
           this.isOpen = false;
           this.socData = null;
           this.$emit("success", true);

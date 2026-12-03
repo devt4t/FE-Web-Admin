@@ -494,7 +494,6 @@ export default {
       formData: {
         distribution_date: null,
         soc_date: moment().format("YYYY-MM-DD"),
-        fc_signature: null,
         absent1: [],
         absent2: [],
       },

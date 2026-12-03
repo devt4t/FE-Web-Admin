@@ -104,12 +104,25 @@
                                     <tr>
                                         <td>Foto Tanda Tangan FC</td>
                                         <td>
-                                            <div class="d-flex flex-row image-list">
-                                                <div class="image-item" v-if="data.fc_signature"
-                                                    @click="showLightbox(`${$_config.baseUrlUpload}/${data.fc_signature}`, 0)"
-                                                    v-bind:style="{ 'background-image': 'url(' + `${$_config.baseUrlUpload}/${data.fc_signature}` + ')' }">
+                                            <div class="d-flex flex-row image-list" v-if="data.employee_fc_signature || data.fc_signature">
+                                                <div v-if="data.employee_fc_signature" class="d-flex flex-column align-center mr-3">
+                                                    <div class="image-item"
+                                                        @click="showLightbox(`${$_config.baseUrlUpload}/${data.employee_fc_signature}`, 0)"
+                                                        v-bind:style="{ 'background-image': 'url(' + `${$_config.baseUrlUpload}/${data.employee_fc_signature}` + ')' }">
+                                                    </div>
+                                                    <span v-if="data.fc_signature && data.fc_signature !== data.employee_fc_signature"
+                                                        class="text-caption grey--text mt-1">Master Employee</span>
+                                                </div>
+                                                <div v-if="data.fc_signature && data.fc_signature !== data.employee_fc_signature" class="d-flex flex-column align-center">
+                                                    <div class="image-item"
+                                                        @click="showLightbox(`${$_config.baseUrlUpload}/${data.fc_signature}`, 0)"
+                                                        v-bind:style="{ 'background-image': 'url(' + `${$_config.baseUrlUpload}/${data.fc_signature}` + ')' }">
+                                                    </div>
+                                                    <span v-if="data.employee_fc_signature"
+                                                        class="text-caption grey--text mt-1">Arsip Sostam</span>
                                                 </div>
                                             </div>
+                                            <span v-else>-</span>
                                         </td>
                                     </tr>
                                 </table>
