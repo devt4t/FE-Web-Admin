@@ -193,7 +193,7 @@ export default {
                 this.$_alert.success(payload.message || "Data sampel Pra-Penlub berhasil direset.");
                 this.refreshKey += 1;
             } catch (err) {
-                this.$_alert.error(err?.response?.data?.message || "Gagal mereset data sampel.");
+                this.$_alert.error(err?.response?.data?.message || error?.response?.message || "Gagal mereset data sampel.");
             }
         },
         handleOpenConfirmFromMonitoring({ item }) {
