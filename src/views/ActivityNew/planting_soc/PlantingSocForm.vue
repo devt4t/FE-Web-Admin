@@ -330,7 +330,7 @@
 
                             <v-col md="12">
                                 <geko-input v-model="formData.absent1" :item="{
-                                    label: 'Foto Absensi 1',
+                                    label: 'Foto Absensi/Dokumentasi',
                                     validation: [],
                                     type: 'upload',
                                     api: 'planting-socs/upload.php',
@@ -352,7 +352,7 @@
 
                             <v-col md="12">
                                 <geko-input v-model="formData.absent2" :item="{
-                                    label: 'Foto Absensi 2',
+                                    label: 'Foto Absensi/Dokumentasi 2',
                                     validation: [],
                                     type: 'upload',
                                     api: 'planting-socs/upload.php',
