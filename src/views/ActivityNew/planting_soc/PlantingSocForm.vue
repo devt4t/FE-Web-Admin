@@ -313,7 +313,7 @@
                             <v-col md="12">
                                 <geko-input v-model="formData.fc_signature" :item="{
                                     label: 'Upload Tanda Tangan FC (pakai remove.bg untuk menghapus background agar bersih)',
-                                    validation: ['required'],
+                                    validation: [],
                                     type: 'upload',
                                     api: 'planting-socs/upload.php',
                                     directory: 'images',
