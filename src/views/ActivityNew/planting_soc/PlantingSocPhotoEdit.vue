@@ -22,7 +22,7 @@
               <v-col cols="12">
                 <geko-input v-model="formData.fc_signature" :item="{
                   label: 'Foto Tanda Tangan FC',
-                  validation: ['required'],
+                  validation: [],
                   type: 'upload',
                   api: 'planting-socs/upload.php',
                   directory: 'images',
