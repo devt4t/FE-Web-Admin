@@ -26,10 +26,23 @@
                     <span>Unverifikasi</span>
                 </v-btn>
             </template>
-            <v-btn v-else variant="success" small class="mt-2" @click="onVerif(item)">
-                <v-icon left small>mdi-check-bold</v-icon>
-                <span>Verifikasi</span>
-            </v-btn>
+            <template v-else>
+                <v-tooltip top v-if="item.az_verif_disabled">
+                    <template v-slot:activator="{ on, attrs }">
+                        <span v-bind="attrs" v-on="on" class="d-inline-block">
+                            <v-btn variant="success" small class="mt-2" disabled>
+                                <v-icon left small>mdi-check-bold</v-icon>
+                                <span>Verifikasi</span>
+                            </v-btn>
+                        </span>
+                    </template>
+                    <span>{{ item.az_verif_reason }}</span>
+                </v-tooltip>
+                <v-btn v-else variant="success" small class="mt-2" @click="onVerif(item)">
+                    <v-icon left small>mdi-check-bold</v-icon>
+                    <span>Verifikasi</span>
+                </v-btn>
+            </template>
 
             <v-btn variant="warning" small class="mt-2" @click="sync(item)">
                 <v-icon left small>mdi-sync</v-icon>
@@ -72,8 +85,20 @@
         </template>
         <template v-slot:detail-action="{ item }">
             <div>
-                <v-btn v-if="!item.is_validate" variant="success" @click="onVerifDetail(item)"><v-icon left
-                        small>mdi-check-bold</v-icon>Verifikasi</v-btn>
+                <template v-if="!item.is_validate">
+                    <v-tooltip top v-if="item.az_verif_disabled">
+                        <template v-slot:activator="{ on, attrs }">
+                            <span v-bind="attrs" v-on="on" class="d-inline-block">
+                                <v-btn variant="success" disabled>
+                                    <v-icon left small>mdi-check-bold</v-icon>Verifikasi
+                                </v-btn>
+                            </span>
+                        </template>
+                        <span>{{ item.az_verif_reason }}</span>
+                    </v-tooltip>
+                    <v-btn v-else variant="success" @click="onVerifDetail(item)"><v-icon left
+                            small>mdi-check-bold</v-icon>Verifikasi</v-btn>
+                </template>
                 <v-btn v-else variant="danger" @click="onUnverifDetail(item)"><v-icon left
                         small>mdi-undo</v-icon>Unverifikasi</v-btn>
             </div>
@@ -160,7 +185,10 @@ export default {
             return diffInDays < 7;
         },
         async onVerif(item) {
-            const prompt = await this.$_alert.confirm('Verifikasi Penilikan Lubang?', 'Apakah Anda Yakin Untuk Melakukan VERIFIKASI Data Penilikan Lubang?', 'Ya, Verifikasi', 'Batal', true)
+            const confirmMsg = item.is_az_project
+                ? 'Apakah Anda Yakin Untuk Melakukan VERIFIKASI Data Penilikan Lubang? Data akan dikirim ke Nursery dan jadwal distribusi AZ akan otomatis terkunci.'
+                : 'Apakah Anda Yakin Untuk Melakukan VERIFIKASI Data Penilikan Lubang?';
+            const prompt = await this.$_alert.confirm('Verifikasi Penilikan Lubang?', confirmMsg, 'Ya, Verifikasi', 'Batal', true)
             if (prompt.isConfirmed) {
                 this.$_api.post('new-planting-hole/update/validation', {
                     ph_form_no: item.ph_form_no,
@@ -171,8 +199,10 @@ export default {
                         this.$_alert.success('Data Penilikan Lubang Berhasil Diverifikasi')
                         this.refreshKey += 1
                     })
+                    .catch((err) => {
+                        this.$_alert.error(err?.data?.message || err?.response?.data?.message || 'Gagal memverifikasi data Penilikan Lubang')
+                    })
             }
-            console.log(item.ph_form_no)
         },
         async onUnverif(item) {
             const prompt = await this.$_alert.confirm('Unverifikasi Penilikan Lubang?', 'Apakah Anda Yakin Untuk Melakukan UNVERIFIKASI Data Penilikan Lubang?', 'Ya, Unverifikasi', 'Batal', true)
@@ -186,9 +216,11 @@ export default {
                         this.$_alert.success('Pelatihan berhasil diunverifikasi')
                         this.refreshKey += 1
                     })
+                    .catch((err) => {
+                        this.$_alert.error(err?.data?.message || err?.response?.data?.message || 'Gagal melakukan unverifikasi data Penilikan Lubang')
+                    })
 
             }
-            console.log(item.ph_form_no)
         },
         async sync(item) {
             const prompt = await this.$_alert.confirm('Synchronise Penilikan Lubang?', 'Apakah Anda Yakin Untuk Melakukan SINKRONISASI Data Penilikan Lubang?', 'Ya, Sinkronkan', 'Batal', true)
