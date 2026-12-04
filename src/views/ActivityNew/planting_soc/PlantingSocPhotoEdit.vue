@@ -20,6 +20,24 @@
               </v-col>
 
               <v-col cols="12">
+                <geko-input v-model="formData.fc_signature" :item="{
+                  label: 'Foto Tanda Tangan FC',
+                  validation: ['required'],
+                  type: 'upload',
+                  api: 'planting-socs/upload.php',
+                  directory: 'images',
+                  upload_type: 'image/*',
+                  setter: 'fc_signature',
+                  view_data: 'fc_signature',
+                  option: {
+                    label_hint: 'Klik gambar untuk memilih berkas foto yang akan diunggah',
+                    max_size: 5,
+                    multiple: false,
+                  },
+                }" />
+              </v-col>
+
+              <v-col cols="12">
                 <geko-input v-model="formData.absent1" :item="{
                   label: 'Foto Absensi/Dokumentasi',
                   validation: ['required'],
@@ -95,6 +113,7 @@ export default {
       loading: false,
       socData: null,
       formData: {
+        fc_signature: '',
         absent1: [],
         absent2: [],
       },
@@ -102,7 +121,7 @@ export default {
   },
   computed: {
     hasExistingPhoto() {
-      return Boolean(this.socData && this.socData.absent);
+      return Boolean(this.socData && this.socData.absent && this.socData.fc_signature);
     },
   },
   watch: {
@@ -131,6 +150,7 @@ export default {
       this.isOpen = false;
       this.socData = null;
       this.formData = {
+        fc_signature: '',
         absent1: [],
         absent2: [],
       };
@@ -138,6 +158,7 @@ export default {
     async onSubmit() {
       if (this.loading || !this.socData) return;
 
+      const fcSignature = this.formData.fc_signature ? String(this.formData.fc_signature).trim() : "";
       const absent1List = this.parsePhotos(this.formData.absent1);
       const absent2List = this.parsePhotos(this.formData.absent2);
 
@@ -150,6 +171,7 @@ export default {
       const payload = {
         soc_no: this.socData.soc_no,
         program_year: String(this.socData.program_year || this.$store.state.tmpProgramYear || ""),
+        fc_signature: fcSignature,
         absent: absent1List.join(","),
         absent2: absent2List.length > 0 ? absent2List.join(",") : null,
       };
