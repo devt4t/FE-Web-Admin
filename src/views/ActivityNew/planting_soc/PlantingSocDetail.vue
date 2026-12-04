@@ -361,6 +361,7 @@ export default {
             data: null,
             ready: false,
             loading: false,
+            exportingMou: false,
             farmers: [],
             farmerEditKey: 1,
             farmerEditData: null,
@@ -580,6 +581,8 @@ export default {
         },
 
         async exportMou(item) {
+            if (this.exportingMou) return;
+
             const prompt =
                 await this.$_alert.custom({
                     title: 'Export Data?',
@@ -596,6 +599,7 @@ export default {
                 return;
             }
 
+            this.exportingMou = true;
             try {
                 this.$_alert.loading("Sedang mempersiapkan dokumen MoU...");
                 const payload = {
@@ -606,7 +610,7 @@ export default {
                     program_year: this.$store.state.tmpProgramYear
                 };
 
-                const response = await this.$_api.get("sostam/mou/preview", payload);
+                const response = await this.$_api.post("sostam/mou/prepare-export", payload);
                 if (response && response.data) {
                     const exportData = response.data;
                     const exportUrl = `${this.$_config.baseUrlExport}export/mou/sostam/pdf`; // Assuming a PDF endpoint in export service
@@ -639,6 +643,8 @@ export default {
                 console.error("Export MoU error:", err);
                 this.mouError = "Gagal mengambil data MoU. Pastikan data petani dan lahan valid.";
                 this.$_alert.error("Terjadi kesalahan saat meng-export MoU.");
+            } finally {
+                this.exportingMou = false;
             }
         },
 
