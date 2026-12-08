@@ -1,7 +1,7 @@
 <template>
     <v-dialog v-model="isOpen" max-width="950px" persistent>
         <v-card>
-            <v-card-title class="headline bg-primary text-white">
+            <v-card-title class="headline bg-primary text-black">
                 Assign Lahan Sampel Pra-Penlub
             </v-card-title>
             <v-card-text class="pt-5">
