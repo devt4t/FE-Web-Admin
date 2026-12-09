@@ -211,6 +211,9 @@ export default {
     mounted() {
         console.log({ items: this })
     },
+    beforeDestroy() {
+        this.clearCountdownTimer();
+    },
     methods: {
         openConfirmModal() {
             this.$refs.confirmModal.open();
@@ -308,15 +311,12 @@ export default {
                     program_year: this.$store.state.tmpProgramYear
                 })
                     .then(() => {
-                        clearInterval(this.intervals[item.soc_no]);
                         this.$_alert.success('Sostam berhasil diverifikasi')
                         this.refreshKey += 1
                     }).catch((err) => {
                         if (err && err.status && ![400, 422, 500, 401].includes(err.status)) {
                             this.$_alert.error(err.data?.message || 'Gagal memverifikasi data sostam')
                         }
-                    }).finally(() => {
-                        clearInterval(this.intervals[item.soc_no])
                     })
 
             }
@@ -358,52 +358,63 @@ export default {
             this.photoEditData = item
             this.photoEditKey += 1
         },
+        clearCountdownTimer() {
+            if (this._countdownTimer) {
+                clearInterval(this._countdownTimer);
+                this._countdownTimer = null;
+            }
+        },
+        parseDeadlineMs(updatedAt) {
+            if (!updatedAt || typeof updatedAt !== 'string') return null;
+            const raw = updatedAt.trim();
+            const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+            const parsed = hasTimezone
+                ? moment(raw)
+                : moment(`${raw} +07:00`, 'YYYY-MM-DD HH:mm:ss Z');
+            if (!parsed.isValid()) return null;
+            return parsed.add(1, 'days').valueOf();
+        },
+        formatCountdown(totalSeconds) {
+            const safeSeconds = Math.max(0, totalSeconds);
+            const hours = Math.floor(safeSeconds / 3600);
+            const minutes = Math.floor((safeSeconds % 3600) / 60);
+            const seconds = Math.floor(safeSeconds % 60);
+            return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        },
         onGetListData(data) {
+            this.clearCountdownTimer();
+            if (!Array.isArray(data) || data.length === 0) return;
 
-            // data.map(item => {
-            //     function getRandomInt(min, max) {
-            //         min = Math.ceil(min);
-            //         max = Math.floor(max);
-            //         return Math.floor(Math.random() * (max - min + 1)) + min;
-            //     }
+            const nowMs = Date.now();
+            const activeItems = [];
 
-            //     item.created_at = [
-            //         "2025-09-19 09:05:22",
-            //         "2025-09-19 05:53:36",
-            //     ][getRandomInt(0,1)];
-            // })
+            for (const item of data) {
+                if (!item || item.verified == 1) continue;
+                const deadlineMs = this.parseDeadlineMs(item.updated_at);
+                if (!deadlineMs) continue;
 
-            let intervals = [];
+                const remainingSeconds = Math.floor((deadlineMs - nowMs) / 1000);
+                if (remainingSeconds <= 0) continue;
 
-            data.map(item => {
-                console.log(moment(item.updated_at).add(1, 'days').format("YYYY-MM-DD HH:mm:ss"), moment().format("YYYY-MM-DD HH:mm:ss"))
-                if (
-                    moment().format("YYYY-MM-DD HH:mm:ss") > moment(item.updated_at).add(1, 'days').format("YYYY-MM-DD HH:mm:ss") ||
-                    item.verified == 1
-                ) return;
+                this.$set(item, 'timeleft', this.formatCountdown(remainingSeconds));
+                activeItems.push({ row: item, deadlineMs });
+            }
 
-                this.intervals[item.soc_no] = setInterval(() => {
-                    const d1 = moment().format("YYYY-MM-DD HH:mm:ss");
-                    const d2 = moment(item.updated_at).add(1, 'days');
+            if (activeItems.length === 0) return;
 
-                    const diff = moment.duration(d2.diff(d1));
-
-                    const totalSeconds = diff.asSeconds();
-                    const hours = Math.floor(totalSeconds / 3600);
-                    const minutes = Math.floor((totalSeconds % 3600) / 60);
-                    const seconds = Math.floor(totalSeconds % 60);
-
-                    const formatted = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-                    this.$set(item, 'timeleft', totalSeconds <= 0 ? '00:00:00' : formatted)
-
-                    // console.log(totalSeconds, item.verified);
-                    if (totalSeconds <= 0) {
-                        clearInterval(this.intervals[item.soc_no]);
-                        this.refreshKey += 1
-                        // this.resetDistributionDate(item.soc_no,item.updated_at);
+            this._countdownTimer = setInterval(() => {
+                const tickNowMs = Date.now();
+                for (const entry of activeItems) {
+                    const remainingSeconds = Math.floor((entry.deadlineMs - tickNowMs) / 1000);
+                    if (remainingSeconds <= 0) {
+                        this.$set(entry.row, 'timeleft', '00:00:00');
+                        this.clearCountdownTimer();
+                        this.refreshKey += 1;
+                        return;
                     }
-                }, 1000);
-            })
+                    this.$set(entry.row, 'timeleft', this.formatCountdown(remainingSeconds));
+                }
+            }, 1000);
         },
         async resetDistributionDate(soc_no, updated_at) {
             this.$_api.post('ResetDistributionDate', { soc_no, updated_at }).then(() => {
@@ -412,7 +423,10 @@ export default {
         }
     },
     data() {
-        return config
+        return {
+            ...config,
+            exportIds: [],
+        }
     },
 };
 </script>
