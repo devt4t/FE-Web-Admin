@@ -62,6 +62,7 @@ export default new Vuex.Store({
     User: localStorage.getItem("User")
       ? JSON.parse(localStorage.getItem("User"))
       : "",
+    token: localStorage.getItem("token") || null,
     nurseries: [],
   },
   getters: {

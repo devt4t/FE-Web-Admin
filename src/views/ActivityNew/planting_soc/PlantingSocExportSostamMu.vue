@@ -32,7 +32,7 @@
                                 </v-col>
 
                                 <v-col lg="12">
-                                    <v-btn variant="success" type="submit" v-if="">
+                                    <v-btn variant="success" type="submit">
                                         <v-icon v-if="!loading">mdi-microsoft-excel</v-icon>
                                         <v-progress-circular v-else :size="20" color="danger"
                                             indeterminate></v-progress-circular>
@@ -83,13 +83,13 @@ export default {
     methods: {
         // export data
 
-        getExportData(offset) {
+        getExportData(offset, limit = 100) {
             return new Promise(async (resolve, reject) => {
                 this.$_api
                     .get("sostam/export-by/mu", {
                         mu_no: this.muNo,
                         program_year: this.$store.state.tmpProgramYear,
-                        limit: 10,
+                        limit: limit,
                         offset: offset,
                     })
                     .then((res) => {
@@ -106,34 +106,32 @@ export default {
 
             try {
                 this.loading = true;
+                this.exportData = [];
 
+                const limit = 100;
                 let offset = 0;
                 while (true) {
-                    const result = await this.getExportData(offset);
-                    if (!result) {
-                        this.loading = false;
-                        break;
+                    const result = await this.getExportData(offset, limit);
+                    if (!Array.isArray(result)) {
+                        throw "Gagal mengambil data sostam";
                     }
 
-                    if (!Array.isArray(result) || ((Array.isArray(result) && result.length) == 0 && this.exportData.length == 0)) {
+                    if (result.length === 0 && this.exportData.length === 0) {
                         this.loading = false;
-                        this.$_alert.error(
-                            {},
-                            "Tidak ada data"
-                        );
+                        this.$_alert.error({}, "Tidak ada data");
                         return;
-                    } else {
-                        console.log(result, offset)
-                        this.exportData = [...this.exportData, ...result]
-                        if (result.length < 10) break;
-                        offset += 10;
                     }
 
-
-
+                    this.exportData = [...this.exportData, ...result];
+                    if (result.length < limit) break;
+                    offset += limit;
                 }
 
+                if (!this.$store.state.nurseries.length) {
+                    await this.$store.dispatch("fetchNurseries");
+                }
 
+                const token = this.$store.state.token || localStorage.getItem("token");
 
                 const axiosConfig = {
                     method: "POST",
@@ -141,10 +139,11 @@ export default {
                     responseType: "arraybuffer",
                     data: {
                         data: this.exportData,
+                        nurseries: this.$store.state.nurseries,
                     },
                     headers: {
                         "content-type": "application/json",
-                        Authorization: `Bearer ${this.$store.state.token}`,
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
                     },
                 };
 
@@ -152,34 +151,34 @@ export default {
                     .then((res) => {
                         return res;
                     })
-                    .catch((err) => {
+                    .catch(() => {
                         return false;
                     });
 
-                console.log('export result', exported);
-                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.xlsx`
+                if (!exported || !exported.data) {
+                    throw "Gagal generate file Excel";
+                }
+
+                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.xlsx`;
 
                 const url = URL.createObjectURL(new Blob([exported.data]));
                 const link = document.createElement("a");
                 link.href = url;
-
-                const filename = exportFilename;
-                link.setAttribute("download", filename);
+                link.setAttribute("download", exportFilename);
                 document.body.appendChild(link);
                 link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
                 this.$_alert.success("Successfully");
                 this.loading = false;
                 this.isOpen = false;
-
-            }
-
-            catch (err) {
+            } catch (err) {
                 if (typeof err === 'string') {
-                    this.$_alert.error(err)
+                    this.$_alert.error(err);
                 }
-                this.loading = false
+                this.loading = false;
             }
-
         },
 
     },
