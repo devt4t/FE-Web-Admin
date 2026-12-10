@@ -83,10 +83,10 @@ export default {
     methods: {
         // export data
 
-        getExportData(offset, limit = 100) {
+        getExportData(offset, limit = 500) {
             return new Promise(async (resolve, reject) => {
                 this.$_api
-                    .get("sostam/export-by/mu", {
+                    .get("sostam/export/lahan", {
                         mu_no: this.muNo,
                         program_year: this.$store.state.tmpProgramYear,
                         limit: limit,
@@ -108,7 +108,7 @@ export default {
                 this.loading = true;
                 this.exportData = [];
 
-                const limit = 100;
+                const limit = 500;
                 let offset = 0;
                 while (true) {
                     const result = await this.getExportData(offset, limit);
@@ -127,19 +127,15 @@ export default {
                     offset += limit;
                 }
 
-                if (!this.$store.state.nurseries.length) {
-                    await this.$store.dispatch("fetchNurseries");
-                }
-
                 const token = this.$store.state.token || localStorage.getItem("token");
 
                 const axiosConfig = {
                     method: "POST",
-                    url: `${this.$_config.baseUrlExport}export/planting-soc/mu/it/excel`,
+                    url: `${this.$_config.baseUrlExport}export/planting-soc/lahan/excel`,
                     responseType: "arraybuffer",
                     data: {
                         data: this.exportData,
-                        nurseries: this.$store.state.nurseries,
+                        program_year: this.$store.state.tmpProgramYear,
                     },
                     headers: {
                         "content-type": "application/json",
