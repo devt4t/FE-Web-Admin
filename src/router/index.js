@@ -38,6 +38,11 @@ const routes = [
     name: "GantiPassword",
     component: lazyLoad("GantiPassword"),
   },
+  {
+    path: "/mou-sostam-download",
+    name: "MouSostamDownload",
+    component: lazyLoad("ActivityNew/planting_soc/PlantingSocMouDownload"),
+  },
   // {
   //   path: "/Dashboard",
   //   name: "Dashboard",

@@ -136,6 +136,7 @@ export default {
                     data: {
                         data: this.exportData,
                         program_year: this.$store.state.tmpProgramYear,
+                        fe_base_url: window.location.origin,
                     },
                     headers: {
                         "content-type": "application/json",

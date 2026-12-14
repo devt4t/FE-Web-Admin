@@ -289,7 +289,18 @@ export default {
     },
   },
   methods: {
+    getSafeRedirectTarget() {
+      const target = this.$route.query && this.$route.query.redirect;
+      return typeof target === "string" && target.startsWith("/") && !target.startsWith("//")
+        ? target
+        : null;
+    },
     redirectToDashboard() {
+      const redirectTarget = this.getSafeRedirectTarget();
+      if (redirectTarget) {
+        this.$router.push(redirectTarget);
+        return;
+      }
       if (this.$store.state.User && this.$store.state.User.role == 38) {
         this.$router.push({
           path: "lahan-2",
@@ -314,7 +325,9 @@ export default {
 
       if (!this.$store.state.token && !localStorage.getItem("token")) {
         //not authorized
-        this.$router.push("/");
+        if (this.$route.path !== "/") {
+          this.$router.push({ path: "/", query: { redirect: this.$route.fullPath } });
+        }
         this.isLoggedIn = false;
         return;
       } else {

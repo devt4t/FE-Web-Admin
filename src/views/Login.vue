@@ -104,12 +104,18 @@ export default {
   created() {
     const token = localStorage.getItem("token");
     if (token) {
-      this.$router.push("/Dashboard");
+      this.$router.push(this.getPostLoginRoute());
       return;
     }
     this.firstAccessPage();
   },
   methods: {
+    getPostLoginRoute() {
+      const target = this.$route.query && this.$route.query.redirect;
+      return typeof target === "string" && target.startsWith("/") && !target.startsWith("//")
+        ? target
+        : "/Dashboard";
+    },
     firstAccessPage() {
       const token = localStorage.getItem("token");
       if (token) return;
@@ -291,7 +297,7 @@ export default {
           this.$store.state.BaseUrl &&
           this.$store.state.BaseUrlUpload
         ) {
-          this.$router.push("/Dashboard");
+          this.$router.push(this.getPostLoginRoute());
         }
       },
     },
