@@ -8,7 +8,7 @@
 
                 <v-card-text class="farmer-assign-wrapper mt-3">
                     <ValidationObserver ref="firstForm" v-slot="{ handleSubmit }">
-                        <form @submit.prevent autocomplete="off">
+                        <form @submit.prevent="handleSubmit(onSubmit)" autocomplete="off">
                             <v-row>
                                 <v-col lg="12">
                                     <geko-input v-model="muNo" :item="{
@@ -32,19 +32,11 @@
                                 </v-col>
 
                                 <v-col lg="12">
-                                    <v-btn variant="success" type="button" :disabled="Boolean(loadingFormat)"
-                                        @click="handleSubmit(() => onSubmit('excel'))">
-                                        <v-icon v-if="loadingFormat !== 'excel'">mdi-microsoft-excel</v-icon>
+                                    <v-btn variant="success" type="submit" :disabled="loading">
+                                        <v-icon v-if="!loading">mdi-microsoft-excel</v-icon>
                                         <v-progress-circular v-else :size="20" color="white"
                                             indeterminate></v-progress-circular>
-                                        <span class="ml-1">Export Excel</span>
-                                    </v-btn>
-                                    <v-btn variant="danger" type="button" class="ml-2" :disabled="Boolean(loadingFormat)"
-                                        @click="handleSubmit(() => onSubmit('pdf'))">
-                                        <v-icon v-if="loadingFormat !== 'pdf'">mdi-file-pdf-box</v-icon>
-                                        <v-progress-circular v-else :size="20" color="white"
-                                            indeterminate></v-progress-circular>
-                                        <span class="ml-1">Export PDF (Landscape)</span>
+                                        <span class="ml-1"> Export Excel</span>
                                     </v-btn>
                                 </v-col>
                             </v-row>
@@ -65,7 +57,7 @@ export default {
         return {
             muNo: null,
             isOpen: false,
-            loadingFormat: null,
+            loading: false,
             exportData: []
         };
     },
@@ -109,12 +101,11 @@ export default {
             });
         },
 
-        async onSubmit(format = "excel") {
-            if (this.loadingFormat) return;
-            const isPdf = format === "pdf";
+        async onSubmit() {
+            if (this.loading) return;
 
             try {
-                this.loadingFormat = format;
+                this.loading = true;
                 this.exportData = [];
 
                 const limit = 500;
@@ -136,13 +127,10 @@ export default {
                 }
 
                 const token = this.$store.state.token || localStorage.getItem("token");
-                const endpoint = isPdf
-                    ? `${this.$_config.baseUrlExport}export/planting-soc/lahan/pdf`
-                    : `${this.$_config.baseUrlExport}export/planting-soc/lahan/excel`;
 
                 const axiosConfig = {
                     method: "POST",
-                    url: endpoint,
+                    url: `${this.$_config.baseUrlExport}export/planting-soc/lahan/excel`,
                     responseType: "arraybuffer",
                     data: {
                         data: this.exportData,
@@ -164,16 +152,12 @@ export default {
                     });
 
                 if (!exported || !exported.data) {
-                    throw isPdf ? "Gagal generate file PDF" : "Gagal generate file Excel";
+                    throw "Gagal generate file Excel";
                 }
 
-                const ext = isPdf ? "pdf" : "xlsx";
-                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.${ext}`;
-                const blob = isPdf
-                    ? new Blob([exported.data], { type: "application/pdf" })
-                    : new Blob([exported.data]);
+                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.xlsx`;
 
-                const url = URL.createObjectURL(blob);
+                const url = URL.createObjectURL(new Blob([exported.data]));
                 const link = document.createElement("a");
                 link.href = url;
                 link.setAttribute("download", exportFilename);
@@ -189,7 +173,7 @@ export default {
                     this.$_alert.error(err);
                 }
             } finally {
-                this.loadingFormat = null;
+                this.loading = false;
             }
         },
 

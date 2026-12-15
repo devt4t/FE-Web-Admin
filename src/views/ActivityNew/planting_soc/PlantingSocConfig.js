@@ -9,6 +9,7 @@ export default {
   distributionLocationKey: 0,
   exportLahanKey: 1,
   exportSostamKey: 1,
+  exportSostamPDFKey: 1,
   importSostamKey: 1,
   sostamCoordinateEditKey: 1,
   sostamDistributionEditKey: 1,

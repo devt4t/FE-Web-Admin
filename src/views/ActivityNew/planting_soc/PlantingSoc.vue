@@ -7,6 +7,7 @@
                 <planting-soc-farmer-edit @success="refreshKey += 1" :dataKey="farmerEditKey" :data="farmerEditData" />
                 <planting-soc-export-lahan-mu :dataKey="exportLahanKey" />
                 <planting-soc-export-sostam-mu :dataKey="exportSostamKey" />
+                <planting-soc-export-sostam-pdf-mu :dataKey="exportSostamPDFKey"/>
                 <planting-soc-import-excel :dataKey="importSostamKey" @refresh="refreshKey += 1" />
                 <planting-soc-coordinate-edit :dataKey="sostamCoordinateEditKey" :data="sostamCoordinateData" />
 
@@ -31,7 +32,11 @@
 
                     <v-btn variant="success" @click="exportSostamKey += 1">
                         <v-icon>mdi-table</v-icon>
-                        <span>Export Excel / PDF</span>
+                        <span>Export Excel</span>
+                    </v-btn>
+                    <v-btn variant="danger" class="ml-2" @click="exportSostamPDFKey += 1">
+                        <v-icon>mdi-file-pdf-box</v-icon>
+                        <span>Export PDF</span>
                     </v-btn>
                     <!-- konfirmasi distribusi AZ -->
                     <!-- <v-btn variant="primary" class="ml-2" @click="openConfirmModal">
@@ -182,6 +187,7 @@ import axios from 'axios'
 import PlantingSocDetail from './PlantingSocDetail.vue'
 import PlantingSocExportLahanMu from './PlantingSocExportLahanMu.vue'
 import PlantingSocExportSostamMu from './PlantingSocExportSostamMu.vue'
+import PlantingSocExportSostamPdfMu from './PlantingSocExportSostamPdfMu.vue'
 import "./planting-soc.scss";
 import PlantingSocFarmerEdit from './PlantingSocFarmerEdit.vue'
 import PlantingSocImportExcel from './PlantingSocImportExcel.vue'
@@ -200,6 +206,7 @@ export default {
         PlantingSocDetail,
         PlantingSocExportLahanMu,
         PlantingSocExportSostamMu,
+        PlantingSocExportSostamPdfMu,
         PlantingSocImportExcel,
         PlantingSocCoordinateEdit,
         PlantingSocDistributionDateUpdate,
