@@ -8,7 +8,7 @@
 
                 <v-card-text class="farmer-assign-wrapper mt-3">
                     <ValidationObserver ref="firstForm" v-slot="{ handleSubmit }">
-                        <form @submit.prevent="handleSubmit(onSubmit)" autocomplete="off">
+                        <form @submit.prevent autocomplete="off">
                             <v-row>
                                 <v-col lg="12">
                                     <geko-input v-model="muNo" :item="{
@@ -32,11 +32,19 @@
                                 </v-col>
 
                                 <v-col lg="12">
-                                    <v-btn variant="success" type="submit">
-                                        <v-icon v-if="!loading">mdi-microsoft-excel</v-icon>
-                                        <v-progress-circular v-else :size="20" color="danger"
+                                    <v-btn variant="success" type="button" :disabled="Boolean(loadingFormat)"
+                                        @click="handleSubmit(() => onSubmit('excel'))">
+                                        <v-icon v-if="loadingFormat !== 'excel'">mdi-microsoft-excel</v-icon>
+                                        <v-progress-circular v-else :size="20" color="white"
                                             indeterminate></v-progress-circular>
-                                        <span class="ml-1"> Export Excel</span>
+                                        <span class="ml-1">Export Excel</span>
+                                    </v-btn>
+                                    <v-btn variant="danger" type="button" class="ml-2" :disabled="Boolean(loadingFormat)"
+                                        @click="handleSubmit(() => onSubmit('pdf'))">
+                                        <v-icon v-if="loadingFormat !== 'pdf'">mdi-file-pdf-box</v-icon>
+                                        <v-progress-circular v-else :size="20" color="white"
+                                            indeterminate></v-progress-circular>
+                                        <span class="ml-1">Export PDF (Landscape)</span>
                                     </v-btn>
                                 </v-col>
                             </v-row>
@@ -57,7 +65,7 @@ export default {
         return {
             muNo: null,
             isOpen: false,
-            loading: false,
+            loadingFormat: null,
             exportData: []
         };
     },
@@ -101,11 +109,12 @@ export default {
             });
         },
 
-        async onSubmit() {
-            if (this.loading) return;
+        async onSubmit(format = "excel") {
+            if (this.loadingFormat) return;
+            const isPdf = format === "pdf";
 
             try {
-                this.loading = true;
+                this.loadingFormat = format;
                 this.exportData = [];
 
                 const limit = 500;
@@ -117,7 +126,6 @@ export default {
                     }
 
                     if (result.length === 0 && this.exportData.length === 0) {
-                        this.loading = false;
                         this.$_alert.error({}, "Tidak ada data");
                         return;
                     }
@@ -128,10 +136,13 @@ export default {
                 }
 
                 const token = this.$store.state.token || localStorage.getItem("token");
+                const endpoint = isPdf
+                    ? `${this.$_config.baseUrlExport}export/planting-soc/lahan/pdf`
+                    : `${this.$_config.baseUrlExport}export/planting-soc/lahan/excel`;
 
                 const axiosConfig = {
                     method: "POST",
-                    url: `${this.$_config.baseUrlExport}export/planting-soc/lahan/excel`,
+                    url: endpoint,
                     responseType: "arraybuffer",
                     data: {
                         data: this.exportData,
@@ -153,12 +164,16 @@ export default {
                     });
 
                 if (!exported || !exported.data) {
-                    throw "Gagal generate file Excel";
+                    throw isPdf ? "Gagal generate file PDF" : "Gagal generate file Excel";
                 }
 
-                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.xlsx`;
+                const ext = isPdf ? "pdf" : "xlsx";
+                const exportFilename = `Export-SosialisasiTanam-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.${ext}`;
+                const blob = isPdf
+                    ? new Blob([exported.data], { type: "application/pdf" })
+                    : new Blob([exported.data]);
 
-                const url = URL.createObjectURL(new Blob([exported.data]));
+                const url = URL.createObjectURL(blob);
                 const link = document.createElement("a");
                 link.href = url;
                 link.setAttribute("download", exportFilename);
@@ -168,13 +183,13 @@ export default {
                 URL.revokeObjectURL(url);
 
                 this.$_alert.success("Successfully");
-                this.loading = false;
                 this.isOpen = false;
             } catch (err) {
                 if (typeof err === 'string') {
                     this.$_alert.error(err);
                 }
-                this.loading = false;
+            } finally {
+                this.loadingFormat = null;
             }
         },
 

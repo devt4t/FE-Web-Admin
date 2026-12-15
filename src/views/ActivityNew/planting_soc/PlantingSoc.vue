@@ -31,7 +31,7 @@
 
                     <v-btn variant="success" @click="exportSostamKey += 1">
                         <v-icon>mdi-table</v-icon>
-                        <span>Export Excel</span>
+                        <span>Export Excel / PDF</span>
                     </v-btn>
                     <!-- konfirmasi distribusi AZ -->
                     <!-- <v-btn variant="primary" class="ml-2" @click="openConfirmModal">
