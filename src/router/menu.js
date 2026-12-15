@@ -1042,6 +1042,20 @@ const menu = [
     name: "ReportData",
     permission: "ReportData",
   },
+  {
+    title: "Export",
+    icon: "mdi-file-export",
+    items: [
+      {
+        title: "Bulk Export MoU",
+        icon: "mdi-file-export",
+        component: "BulkMouExport/BulkMouExport",
+        to: "/bulk-mou-export",
+        name: "BulkMouExport",
+        permission: "BulkMouExport",
+      },
+    ],
+  },
 ];
 
 export default menu;
