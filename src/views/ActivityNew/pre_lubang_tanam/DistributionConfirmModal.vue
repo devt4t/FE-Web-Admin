@@ -33,7 +33,7 @@
                 <v-row v-show="selectedFF">
                     <v-col cols="12">
                         <p class="font-weight-bold mb-2">Preview Lahan AZ Milik FF:</p>
-                        <v-data-table :headers="previewHeaders" :items="previewLahans" hide-default-footer
+                        <v-data-table :headers="previewHeaders" :items="previewLahans" :items-per-page="10"
                             class="elevation-1" :loading="isLoadingPreview" loading-text="Memuat data lahan...">
                             <template v-slot:item.distribution_confirmation_status="{ item }">
                                 <v-chip color="info" small v-if="item.distribution_confirmation_status">

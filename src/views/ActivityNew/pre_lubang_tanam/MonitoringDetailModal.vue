@@ -26,8 +26,8 @@
                     </v-col>
                 </v-row>
 
-                <v-data-table :headers="headers" :items="samples" :loading="isLoading" dense class="elevation-1"
-                    hide-default-footer loading-text="Memuat detail sampel...">
+                <v-data-table :headers="headers" :items="samples" :loading="isLoading" :items-per-page="10" dense class="elevation-1"
+                    loading-text="Memuat detail sampel...">
                     <template v-slot:item.humidity="{ item }">
                         {{ HUMIDITY_MAP[item.humidity] || "-" }}
                     </template>
