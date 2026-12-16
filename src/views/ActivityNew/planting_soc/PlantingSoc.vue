@@ -7,7 +7,7 @@
                 <planting-soc-farmer-edit @success="refreshKey += 1" :dataKey="farmerEditKey" :data="farmerEditData" />
                 <planting-soc-export-lahan-mu :dataKey="exportLahanKey" />
                 <planting-soc-export-sostam-mu :dataKey="exportSostamKey" />
-                <planting-soc-export-sostam-pdf-mu :dataKey="exportSostamPDFKey"/>
+                <planting-soc-export-sostam-pdf :dataKey="exportSostamPDFKey"/>
                 <planting-soc-import-excel :dataKey="importSostamKey" @refresh="refreshKey += 1" />
                 <planting-soc-coordinate-edit :dataKey="sostamCoordinateEditKey" :data="sostamCoordinateData" />
 
@@ -187,7 +187,7 @@ import axios from 'axios'
 import PlantingSocDetail from './PlantingSocDetail.vue'
 import PlantingSocExportLahanMu from './PlantingSocExportLahanMu.vue'
 import PlantingSocExportSostamMu from './PlantingSocExportSostamMu.vue'
-import PlantingSocExportSostamPdfMu from './PlantingSocExportSostamPdfMu.vue'
+import PlantingSocExportSostamPdf from './PlantingSocExportSostamPdf.vue'
 import "./planting-soc.scss";
 import PlantingSocFarmerEdit from './PlantingSocFarmerEdit.vue'
 import PlantingSocImportExcel from './PlantingSocImportExcel.vue'
@@ -206,7 +206,7 @@ export default {
         PlantingSocDetail,
         PlantingSocExportLahanMu,
         PlantingSocExportSostamMu,
-        PlantingSocExportSostamPdfMu,
+        PlantingSocExportSostamPdf,
         PlantingSocImportExcel,
         PlantingSocCoordinateEdit,
         PlantingSocDistributionDateUpdate,

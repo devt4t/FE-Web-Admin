@@ -3,7 +3,7 @@
         <template v-slot:default="{ isActive }">
             <v-card>
                 <v-card-title>
-                    <span>Export PDF Sostam by Management Unit</span>
+                    <span>Export PDF Sostam by Field Facilitator</span>
                 </v-card-title>
 
                 <v-card-text class="farmer-assign-wrapper mt-3">
@@ -11,21 +11,22 @@
                         <form @submit.prevent="handleSubmit(onSubmit)" autocomplete="off">
                             <v-row>
                                 <v-col lg="12">
-                                    <geko-input v-model="muNo" :item="{
-                                        label: 'Unit Management',
-                                        placeholder: 'Pilih Unit Management',
+                                    <geko-input v-model="ffNo" :item="{
+                                        label: 'Field Facilitator',
+                                        placeholder: 'Pilih Field Facilitator',
                                         type: 'select',
                                         validation: ['required'],
-                                        api: 'new-utilities/management-units',
+                                        api: 'GetFFAllWeb_new',
                                         param: {
-                                            limit: 1000,
+                                            program_year: $store.state.tmpProgramYear,
+                                            limit: 20,
                                         },
                                         option: {
                                             multiple: false,
                                             list_pointer: {
                                                 label: 'name',
-                                                code: 'mu_no',
-                                                display: ['name', 'mu_no'],
+                                                code: 'ff_no',
+                                                display: ['name', 'ff_no'],
                                             },
                                         },
                                     }" />
@@ -52,13 +53,12 @@
 import axios from "axios";
 import moment from "moment";
 export default {
-    name: "planting-soc-export-sostam-pdf-mu",
+    name: "planting-soc-export-sostam-pdf",
     data() {
         return {
-            muNo: null,
+            ffNo: null,
             isOpen: false,
             loading: false,
-            exportData: [],
         };
     },
     props: {
@@ -73,35 +73,21 @@ export default {
             if (t > 0) {
                 this.isOpen = true;
             } else {
-                this.muNo = null;
+                this.ffNo = null;
             }
         },
     },
 
     methods: {
-        getExportData(offset, limit = 50) {
-            return new Promise((resolve, reject) => {
-                this.$_api
-                    .get("sostam/export-by/mu", {
-                        mu_no: this.muNo,
-                        program_year: this.$store.state.tmpProgramYear,
-                        limit: limit,
-                        offset: offset,
-                    })
-                    .then((res) => resolve(res.data))
-                    .catch(() => reject(false));
+        getExportData() {
+            return this.$_api.get("GetSosisalisasiTanamAdmin", {
+                program_year: this.$store.state.tmpProgramYear,
+                ff_no: this.ffNo,
+                typegetdata: "all",
+                limit: 10000,
+                offset: 0,
+                export: true,
             });
-        },
-
-        getNurseryLocations() {
-            return this.$_api
-                .get("new-utilities/nursery-locations", { limit: 100 })
-                .then((res) => {
-                    if (Array.isArray(res?.data)) return res.data;
-                    if (Array.isArray(res?.data?.data)) return res.data.data;
-                    return [];
-                })
-                .catch(() => []);
         },
 
         async onSubmit() {
@@ -109,37 +95,30 @@ export default {
 
             try {
                 this.loading = true;
-                this.exportData = [];
+                const ffData = await this.getExportData().catch(() => false);
+                const rows = ffData && Array.isArray(ffData.data) ? ffData.data : null;
 
-                const limit = 50;
-                let offset = 0;
-                while (true) {
-                    const result = await this.getExportData(offset, limit);
-                    if (!Array.isArray(result)) {
-                        throw "Gagal mengambil data sostam";
-                    }
-
-                    if (result.length === 0 && this.exportData.length === 0) {
-                        this.$_alert.error({}, "Tidak ada data");
-                        return;
-                    }
-
-                    this.exportData = [...this.exportData, ...result];
-                    if (result.length < limit) break;
-                    offset += limit;
+                if (!rows) {
+                    throw "Gagal mengambil data sostam";
                 }
 
-                const nurseries = await this.getNurseryLocations();
+                if (rows.length === 0) {
+                    this.$_alert.error({}, "Tidak ada data");
+                    return;
+                }
+
                 const token = this.$store.state.token || localStorage.getItem("token");
 
                 const axiosConfig = {
                     method: "POST",
-                    url: `${this.$_config.baseUrlExport}export/planting-soc/mu/it/pdf`,
+                    url: `${this.$_config.baseUrlExport}export/planting-soc/lahan/pdf`,
                     responseType: "arraybuffer",
                     data: {
-                        data: this.exportData,
+                        data: rows,
                         program_year: this.$store.state.tmpProgramYear,
-                        nurseries: nurseries,
+                        fe_base_url: window.location.origin,
+                        filter_by: "ff",
+                        ff_no: this.ffNo,
                     },
                     headers: {
                         "content-type": "application/json",
@@ -155,7 +134,10 @@ export default {
                     throw "Gagal generate file PDF";
                 }
 
-                const exportFilename = `Export-SosialisasiTanam-FF-${this.muNo}-${moment().format('DD-MM-YYYY-HH:mm:ss')}.pdf`;
+                const ffName = (rows[0].field_facilitators_name || "").replace(/\s+/g, "");
+                const namePart = ffName ? `${ffName}-${this.ffNo}` : this.ffNo;
+                const exportFilename = `Export-SosialisasiTanam-${namePart}-${moment().format("DD-MM-YYYY-HH:mm:ss")}.pdf`;
+
                 const url = URL.createObjectURL(new Blob([exported.data], { type: "application/pdf" }));
                 const link = document.createElement("a");
                 link.href = url;
