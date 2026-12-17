@@ -7,3 +7,8 @@ export const ASSIGNMENT_STATUS_MAP = {
     1: { label: "Sudah Di-assign", color: "bg-warning" },
     2: { label: "Complete", color: "bg-success" },
 };
+
+export const IMPORT_HUMIDITY_ALLOWED_ROLES = ["13", "4", "3"];
+
+export const IMPORT_HUMIDITY_MAX_ROWS = 5000;
+

@@ -12,6 +12,10 @@
                         <v-icon left>mdi-microsoft-excel</v-icon>
                         <span>Export Excel Sampel</span>
                     </v-btn>
+                    <v-btn v-if="canImportHumidity" variant="warning" class="ml-2" @click="openImportHumidityModal">
+                        <v-icon left>mdi-file-excel</v-icon>
+                        <span>Import Excel Kelembapan</span>
+                    </v-btn>
                 </div>
             </template>
 
@@ -96,6 +100,7 @@
             @open-confirm="handleOpenConfirmFromMonitoring" />
         <DistributionConfirmModal ref="confirmModal" @refresh="refreshKey += 1" />
         <ExportSampleModal ref="exportSampleModal" />
+        <ImportHumidityModal ref="importHumidityModal" @refresh="refreshKey += 1" />
     </div>
 </template>
 
@@ -105,7 +110,8 @@ import SampleAssignModal from "./SampleAssignModal";
 import MonitoringDetailModal from "./MonitoringDetailModal";
 import DistributionConfirmModal from "./DistributionConfirmModal";
 import ExportSampleModal from "./ExportSampleModal";
-import { ASSIGNMENT_STATUS_MAP } from "./PreLubangTanamConstant";
+import ImportHumidityModal from "./ImportHumidityModal";
+import { ASSIGNMENT_STATUS_MAP, IMPORT_HUMIDITY_ALLOWED_ROLES } from "./PreLubangTanamConstant";
 
 export default {
     name: "pre-lubang-tanam",
@@ -114,6 +120,7 @@ export default {
         MonitoringDetailModal,
         DistributionConfirmModal,
         ExportSampleModal,
+        ImportHumidityModal,
     },
     data() {
         return {
@@ -125,6 +132,10 @@ export default {
         canAssignSample() {
             const userRole = String(this.$store.state.User.role || "");
             return ["13", "4", "3", "41", "46", "20", "23"].includes(userRole);
+        },
+        canImportHumidity() {
+            const userRole = String(this.$store.state.User.role || "");
+            return IMPORT_HUMIDITY_ALLOWED_ROLES.includes(userRole);
         }
     },
     methods: {
@@ -145,6 +156,12 @@ export default {
                 this.$refs.crud?.globalFilter?.program_year ||
                 this.$store.state.tmpProgramYear;
             this.$refs.exportSampleModal.open(programYear);
+        },
+        openImportHumidityModal() {
+            const programYear =
+                this.$refs.crud?.globalFilter?.program_year ||
+                this.$store.state.tmpProgramYear;
+            this.$refs.importHumidityModal.open(programYear);
         },
         async onToggleVerification(item, action) {
             const isVerify = action === "verify";
@@ -193,7 +210,7 @@ export default {
                 this.$_alert.success(payload.message || "Data sampel Pra-Penlub berhasil direset.");
                 this.refreshKey += 1;
             } catch (err) {
-                this.$_alert.error(err?.response?.data?.message || error?.response?.message || "Gagal mereset data sampel.");
+                this.$_alert.error(err?.data?.message || err?.response?.data?.message || err?.message || "Gagal mereset data sampel.");
             }
         },
         handleOpenConfirmFromMonitoring({ item }) {
