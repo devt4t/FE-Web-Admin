@@ -87,8 +87,8 @@
                     <v-icon left small>mdi-undo</v-icon>
                     <span>Unverifikasi</span>
                 </v-btn>
-                <v-btn v-if="(item.total_samples || 0) > 0 && Number(item.is_verified) === 0" variant="warning"
-                    small class="mt-1 mb-1" @click="onResetSamples(item)">
+                <v-btn v-if="(item.total_samples || 0) > 0 && Number(item.is_verified) === 0" variant="warning" small
+                    class="mt-1 mb-1" @click="onResetSamples(item)">
                     <v-icon left small>mdi-delete-sweep</v-icon>
                     <span>Reset Sampel</span>
                 </v-btn>
@@ -131,7 +131,7 @@ export default {
     computed: {
         canAssignSample() {
             const userRole = String(this.$store.state.User.role || "");
-            return ["13", "4", "3", "41", "46", "20", "23"].includes(userRole);
+            return ["13", "4", "3", "41", "46", "20", "23", ""].includes(userRole);
         },
         canImportHumidity() {
             const userRole = String(this.$store.state.User.role || "");

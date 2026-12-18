@@ -10,7 +10,7 @@
           <div>
             <h4 class="mb-0 font-weight-bold">Bulk Export MoU</h4>
             <div class="text-caption grey--text">
-              Unduh paket MoU Petani atau MoU Sosialisasi Tanam dalam format ZIP
+              Download MoU Petani atau MoU Sosialisasi Tanam dalam format ZIP
             </div>
           </div>
         </div>
@@ -51,11 +51,11 @@
         <v-tabs-items v-model="inputModeTab" class="pt-4">
           <v-tab-item>
             <v-row dense>
-              <v-col cols="12" md="3">
+              <!-- <v-col cols="12" md="3">
                 <v-autocomplete v-model="filters.project_nos" :items="filterOptions.projects" item-text="project_name"
                   item-value="project_no" label="Project (Opsional)" outlined dense multiple chips small-chips
                   deletable-chips clearable hide-details />
-              </v-col>
+              </v-col> -->
               <v-col cols="12" md="3">
                 <v-autocomplete v-model="filters.mu_nos" :items="filterOptions.management_units" item-text="name"
                   item-value="mu_no" label="Management Unit (Opsional)" outlined dense multiple chips small-chips
