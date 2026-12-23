@@ -175,9 +175,10 @@
                         <div>
 
                             <v-btn variant="warning" v-if="$_sys.isAllowed('sosialisasi-tanam-update')"
+                                :disabled="syncLoading || !farmers.length"
                                 @click="syncSeed()">
                                 <v-icon>mdi-sync</v-icon>
-                                <span>Sync Ulang Bibit</span>
+                                <span>{{ syncLoading ? 'Menyinkronkan...' : 'Sync Ulang Bibit' }}</span>
                             </v-btn>
 
                             <v-btn variant="success" v-if="$_sys.isAllowed('sosialisasi-tanam-update')"
@@ -554,29 +555,47 @@ export default {
         },
 
         async syncSeed() {
+            if (this.syncLoading || !this.farmers.length) return
+
             const isConfirmed = await this.$_alert.confirm('Sync Ulang Bibit', 'Apakah anda yakin akan melakukan sync ulang data bibit?', 'Ya', 'Tidak')
             if (!isConfirmed.isConfirmed) return
 
+            this.syncLoading = true
+            this.$_alert.loading('Sedang menyinkronkan data bibit...')
+            const failed = []
+
             try {
-                this.syncLoading = true
-
                 for (const farmer of this.farmers) {
-
-                    await this.$_api.post('new-sostam/add-on/refresh-seed', {
-                        form_no: farmer.form_no,
-                        lahan_no: farmer.no_lahan,
-                        program_year: this.$store.state.tmpProgramYear
-                    })
-
-
+                    try {
+                        this.$_alert.suppress = true
+                        await this.$_api.post('new-sostam/add-on/refresh-seed', {
+                            form_no: farmer.form_no,
+                            lahan_no: farmer.no_lahan,
+                            program_year: this.$store.state.tmpProgramYear
+                        })
+                    } catch (err) {
+                        const reason = err?.data?.error_message || err?.data?.message || 'Gagal sinkronisasi'
+                        failed.push(`${farmer.no_lahan} (${reason})`)
+                    } finally {
+                        this.$_alert.suppress = false
+                    }
                 }
-                this.$_alert.success("Data bibit berhasil di sinkron")
+            } finally {
                 this.syncLoading = false
-
             }
 
-            catch {
-                this.syncLoading = false
+            await this.getData()
+
+            if (failed.length === 0) {
+                this.$_alert.success('Data bibit berhasil disinkronkan')
+            } else {
+                const allFailed = failed.length === this.farmers.length
+                await this.$_alert.custom({
+                    title: allFailed ? 'Sinkronisasi Gagal' : 'Sinkronisasi Selesai Sebagian',
+                    text: `${failed.length} dari ${this.farmers.length} lahan gagal disinkronkan: ${failed.join(', ')}`,
+                    icon: allFailed ? 'error' : 'warning',
+                    confirmButtonText: 'Tutup'
+                })
             }
         },
 
