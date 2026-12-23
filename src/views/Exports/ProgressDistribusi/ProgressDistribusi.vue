@@ -144,13 +144,21 @@
         </div>
 
         <v-row v-if="summaryLoaded" dense class="mt-3">
-          <v-col cols="6" md="3">
+          <v-col cols="6" sm="4" md>
             <v-sheet outlined rounded="lg" class="pa-3 text-center">
-              <div class="text-caption grey--text">Total Lahan (Sostam)</div>
+              <div class="text-caption grey--text">Total Lahan Aktif</div>
               <div class="text-h5 font-weight-bold">{{ summary.total_rows }}</div>
             </v-sheet>
           </v-col>
-          <v-col cols="6" md="3">
+          <v-col cols="6" sm="4" md>
+            <v-sheet outlined rounded="lg" class="pa-3 text-center">
+              <div class="text-caption grey--text">Sudah Sostam</div>
+              <div class="text-h5 font-weight-bold teal--text">
+                {{ summary.sostam_done_count }}
+              </div>
+            </v-sheet>
+          </v-col>
+          <v-col cols="6" sm="4" md>
             <v-sheet outlined rounded="lg" class="pa-3 text-center">
               <div class="text-caption grey--text">Sostam Terverifikasi</div>
               <div class="text-h5 font-weight-bold success--text">
@@ -158,7 +166,7 @@
               </div>
             </v-sheet>
           </v-col>
-          <v-col cols="6" md="3">
+          <v-col cols="6" sm="4" md>
             <v-sheet outlined rounded="lg" class="pa-3 text-center">
               <div class="text-caption grey--text">Penlub Sudah</div>
               <div class="text-h5 font-weight-bold primary--text">
@@ -166,7 +174,7 @@
               </div>
             </v-sheet>
           </v-col>
-          <v-col cols="6" md="3">
+          <v-col cols="6" sm="4" md>
             <v-sheet outlined rounded="lg" class="pa-3 text-center">
               <div class="text-caption grey--text">MoU Ditandatangani</div>
               <div class="text-h5 font-weight-bold indigo--text">
@@ -211,6 +219,7 @@ export default {
       },
       summary: {
         total_rows: 0,
+        sostam_done_count: 0,
         sostam_verified_count: 0,
         penlub_done_count: 0,
         mou_signed_count: 0,
